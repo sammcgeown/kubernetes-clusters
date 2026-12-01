@@ -6,4 +6,4 @@ resources:
   - namespace.yaml
   - hermes-gateway.yaml
   - vaultauth.yaml
-  - hermes-agent-llm-vaultstaticsecret.yaml
+  - hermes-agent-secrets.yaml

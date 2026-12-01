@@ -45,6 +45,19 @@ dashboard:
 # overlay.
 env:
   OPENAI_API_KEY: null
+  GIT_CONFIG_COUNT: "2"
+  # Pass the repository path to the helper so it can pick a token by owner.
+  GIT_CONFIG_KEY_0: credential.https://github.com.useHttpPath
+  GIT_CONFIG_VALUE_0: "true"
+  # definit-org/* uses the org installation token; everything else uses the
+  # personal installation token.
+  GIT_CONFIG_KEY_1: credential.https://github.com.helper
+  GIT_CONFIG_VALUE_1: >-
+    !f() { test "$1" = get || exit 0;
+    p=; while IFS== read -r k v && [ -n "$k" ]; do [ "$k" = path ] && p=$v; done;
+    case "$p" in definit-org/*) t=definit-org ;; *) t=personal ;; esac;
+    echo username=x-access-token;
+    printf 'password=%s\n' "$(cat /var/run/secrets/github/$t)"; }; f
 
 extraEnvFrom:
   - secretRef:
@@ -81,12 +94,23 @@ extraVolumes:
     emptyDir:
       medium: Memory
       sizeLimit: 64Mi
+  - name: github-token
+    projected:
+      defaultMode: 0440
+      sources:
+        - secret:
+            name: hermes-agent-definit-org
+            items:
+              - key: token
+                path: definit-org
 extraVolumeMounts:
   - name: run-tmpfs
     mountPath: /run
   - name: tmp-tmpfs
     mountPath: /tmp
-
+  - name: github-token
+    mountPath: /var/run/secrets/github
+    readOnly: true
 # Hermes refuses its gateway control socket ("unsafe_control_path") unless
 # /opt/data is owned by uid 10000, but a new Longhorn volume's root is 0:10000
 # (fsGroup sets only the group). Fix the mount point's owner once, not

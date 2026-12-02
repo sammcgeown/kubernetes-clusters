@@ -11,7 +11,7 @@ configs:
           id: authentik
           name: Authentik
           config:
-            issuer: https://truenas.lab.definit.co.uk:30141/application/o/argocd/
+            issuer: https://auth.lab.definit.co.uk/application/o/argocd/
             clientID: $argocd-authentik:clientID
             clientSecret: $argocd-authentik:clientSecret
             insecureEnableGroups: true

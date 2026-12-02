@@ -99,6 +99,11 @@ extraVolumes:
       defaultMode: 0440
       sources:
         - secret:
+            name: hermes-agent-github-personal
+            items:
+              - key: token
+                path: personal
+        - secret:
             name: hermes-agent-definit-org
             items:
               - key: token

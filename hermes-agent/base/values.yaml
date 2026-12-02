@@ -68,7 +68,7 @@ extraEnvFrom:
 persistence:
   enabled: true
   storageClass: longhorn
-  size: 5Gi
+  size: 10Gi
 
 # --- Pod Security `restricted` (from values-hardened.yaml) --------------------
 # Copied rather than stacked: Helm replaces extraVolumes/extraVolumeMounts lists

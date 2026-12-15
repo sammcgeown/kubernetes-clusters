@@ -4,8 +4,11 @@ resources:
   - ../../base
   - vault-ent-gateway.yaml
   - vault-ent-httproute.yaml
-  # The enterprise licence has to be sealed from the .hclic file before this
-  # resource can be enabled, because a placeholder encrypted value leaves the
-  # pods in ImagePull-free crash-loop territory rather than failing loudly.
-  # Generate it as described in vault-ent/README.md, then uncomment.
-  # - vault-ent-license-sealedsecret.yaml
+  # The enterprise licence is synced from the OSS cluster's KV store by VSO, so
+  # there is no secret material in this repo. These three resources have to
+  # land before the server pods can start: the pods mount the Secret that the
+  # VaultStaticSecret creates, and until it exists they sit in
+  # CreateContainerConfigError and retry on their own.
+  - vault-ent-license-serviceaccount.yaml
+  - vault-ent-license-vaultauth.yaml
+  - vault-ent-license-vaultstaticsecret.yaml

@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - vault-ent-gateway.yaml
+  - vault-ent-httproute.yaml
+  # The enterprise licence has to be sealed from the .hclic file before this
+  # resource can be enabled, because a placeholder encrypted value leaves the
+  # pods in ImagePull-free crash-loop territory rather than failing loudly.
+  # Generate it as described in vault-ent/README.md, then uncomment.
+  # - vault-ent-license-sealedsecret.yaml

@@ -1,0 +1,128 @@
+# Vault Enterprise instance, dell7040.
+#
+# Mirrors vault/base/values.yaml. Deliberate differences, all of them required
+# to run a second cluster alongside the existing OSS one:
+#   - enterprise image plus an autoloaded licence Secret (enterpriseLicense)
+#   - its own transit auto-unseal key, so the two clusters do not share one
+#   - no GitHub secrets plugin. Add server.volumes / volumeMounts /
+#     extraInitContainers and plugin_directory back if this instance needs it.
+#
+# Everything namespaced is release-prefixed: release "vault-ent" in namespace
+# "vault-ent" gives vault-ent-0, vault-ent-internal, vault-ent-active.
+global:
+  enabled: true
+  tlsDisable: true
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 250m
+    limits:
+      memory: 256Mi
+      cpu: 250m
+injector:
+  enabled: true
+  # The injection agent has to be an Enterprise binary, or a pod in an
+  # Enterprise namespace gets a sidecar that cannot talk to it.
+  agentImage:
+    repository: hashicorp/vault-enterprise
+    tag: "2.2.2-ent"
+  webhook:
+    # The OSS cluster's injector matches every namespace ({}), so leaving this
+    # at the default means both webhooks act on the same pods. Scope this one to
+    # namespaces that opt in with the label below.
+    namespaceSelector:
+      matchLabels:
+        vault-injector: vault-ent
+server:
+  image:
+    repository: hashicorp/vault-enterprise
+    tag: "2.2.2-ent"
+  # License is autoloaded from VAULT_LICENSE, which the chart populates from
+  # this Secret. The Secret must exist in the vault-ent namespace before the
+  # pods start, or they crash-loop before unseal.
+  enterpriseLicense:
+    secretName: vault-ent-license
+    secretKey: license
+  ui:
+    enabled: true
+  extraSecretEnvironmentVars:
+  - envName: VAULT_TOKEN
+    secretName: vault-ent-unseal-token
+    secretKey: VAULT_TOKEN
+  resources:
+    requests:
+      memory: 4Gi
+      cpu: 400m
+    limits:
+      memory: 8Gi
+      cpu: 800m
+  readinessProbe:
+    enabled: true
+    path: /v1/sys/health?standbyok=true&sealedcode=204&uninitcode=204
+  livenessProbe:
+    enabled: true
+    # haunhealthycode: don't kill standbys that temporarily can't reach the active node (default 474)
+    path: /v1/sys/health?standbyok=true&sealedcode=204&uninitcode=204&haunhealthycode=204
+    initialDelaySeconds: 120
+  ha:
+    enabled: true
+    replicas: 3
+    clusterAddr: http://$(HOSTNAME).vault-ent-internal:8201
+    raft:
+      enabled: true
+      setNodeId: true
+      config: |
+        ui = true
+
+        # Transit auto-unseal. Same transit mount as the OSS cluster, but a
+        # separate key: sharing a key would mean both clusters unseal with the
+        # same material and one outage could take out both.
+        seal "transit" {
+          address = "https://truenas.lab.definit.co.uk:30504"
+          tls_skip_verify = true
+          mount_path = "transit"
+          key_name = "dell7040-vault-ent-autounseal"
+        }
+
+        # Public address clients use
+        api_addr = "https://vault-ent.lab.definit.co.uk"
+        # Pod address used for cluster traffic
+        cluster_addr = "http://$(HOSTNAME).vault-ent-internal.vault-ent.svc:8201"
+
+        listener "tcp" {
+          address         = "[::]:8200"
+          cluster_address = "[::]:8201"
+
+          tls_disable     = 1
+        }
+
+        storage "raft" {
+          path = "/vault/data"
+
+          # Automatic joining with CA validation (no manual raft join required)
+          retry_join {
+            leader_api_addr       = "http://vault-ent-0.vault-ent-internal.vault-ent.svc:8200"
+          }
+          retry_join {
+            leader_api_addr       = "http://vault-ent-1.vault-ent-internal.vault-ent.svc:8200"
+          }
+          retry_join {
+            leader_api_addr       = "http://vault-ent-2.vault-ent-internal.vault-ent.svc:8200"
+          }
+        }
+
+        service_registration "kubernetes" {}
+  dataStorage:
+    enabled: true
+    storageClass: longhorn
+    size: 5Gi
+    mountPath: /vault/data
+    accessMode: ReadWriteOnce
+  auditStorage:
+    enabled: true
+    storageClass: longhorn
+    size: 2Gi
+    mountPath: /vault/audit
+    accessMode: ReadWriteOnce
+  ingress:
+    enabled: false

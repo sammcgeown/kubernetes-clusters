@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: vault-ent
+  namespace: argocd
+spec:
+  project: dell7040
+  source:
+    repoURL: https://github.com/sammcgeown/kubernetes-clusters.git
+    targetRevision: main
+    path: vault-ent/overlays/dell7040
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: vault-ent
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+      - CreateNamespace=true

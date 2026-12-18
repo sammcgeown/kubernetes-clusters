@@ -17,3 +17,4 @@ vault/terraform/terraform.tfstate.backup
 # Helm charts downloaded by `kustomize build --enable-helm`
 */overlays/*/charts/
 */base/charts/
+*.hclic

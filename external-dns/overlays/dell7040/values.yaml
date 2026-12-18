@@ -20,5 +20,11 @@ env:
         key: CF_API_EMAIL
         optional: false
 provider: cloudflare
+# Chart 1.22+ requires an explicit policy. upsert-only (the old default) never
+# deletes records.
+policy: upsert-only
+# external-dns 0.22 changed the default prefix to external-dns.kubernetes.io/
+# with no fallback; the Gateways and the exclude filter still use the alpha one.
+annotationPrefix: external-dns.alpha.kubernetes.io/
 extraArgs:
   - "--annotation-filter=external-dns.alpha.kubernetes.io/exclude notin (true)"

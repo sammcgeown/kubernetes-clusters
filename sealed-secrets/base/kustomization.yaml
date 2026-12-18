@@ -3,7 +3,7 @@ kind: Kustomization
 namespace: infrastructure
 helmCharts:
   - name: sealed-secrets
-    version: 2.18.5
+    version: 2.22.0
     # Chart ships CRDs in crds/, which kustomize skips unless asked.
     includeCRDs: true
     releaseName: infrastructure-sealed-secrets-controller

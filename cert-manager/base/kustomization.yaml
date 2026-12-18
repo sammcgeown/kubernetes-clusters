@@ -3,7 +3,7 @@ kind: Kustomization
 namespace: infrastructure
 helmCharts:
   - name: cert-manager
-    version: v1.20.2
+    version: v1.21.4
     releaseName: cert-manager
     repo: https://charts.jetstack.io
     valuesFile: values.yaml

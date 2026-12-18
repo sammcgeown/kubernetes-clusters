@@ -1,5 +1,8 @@
 gatewayAPI:
   enabled: true
+  # Honour Service appProtocol (GEP-1911) so backends marked kubernetes.io/h2c
+  # get HTTP/2 cleartext from Envoy - needed for Argo CD gRPC via the gateway.
+  enableAppProtocol: true
 socketLB:
   enabled: true
 bpf:

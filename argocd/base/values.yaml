@@ -26,18 +26,13 @@ configs:
     policy.csv: |
       g, argocd-admins, role:admin
 
-# Exposed via the argocd-https listener on the shared infrastructure-gateway.
-# CLI access: argocd login argocd.lab.definit.co.uk --sso --grpc-web
-# (no GRPCRoute - an HTTPRoute and a GRPCRoute must not share a hostname on
-# the same listener).
+# Exposed via the argocd-https listener on the shared infrastructure-gateway
+# using a hand-written HTTPRoute (argocd/overlays/dell7040/argocd-httproute.yaml).
+# The chart's server.httproute can't be used: it sends every rule to the same
+# Service port, but gRPC must reach argocd-server over h2c (port 8080 below)
+# while the UI/API stay on HTTP/1.1 (port 80). Cilium's Envoy converts
+# grpc-web to gRPC, so both `argocd login` and `--grpc-web` take the h2c path.
 server:
-  httproute:
-    enabled: true
-    hostnames:
-      - argocd.lab.definit.co.uk
-    parentRefs:
-      - group: gateway.networking.k8s.io
-        kind: Gateway
-        name: infrastructure-gateway
-        namespace: infrastructure
-        sectionName: argocd-https
+  service:
+    servicePortHttp2: 8080
+    servicePortHttp2AppProtocol: kubernetes.io/h2c

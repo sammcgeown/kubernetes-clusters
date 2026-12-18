@@ -17,6 +17,10 @@ bgpControlPlane:
   enabled: true
 rollOutPods: true
 rollOutCiliumPods: true
+operator:
+  # Restart the operator when cilium-config changes; operator-only settings
+  # (e.g. gatewayAPI.enableAppProtocol) otherwise never take effect.
+  rollOutPods: true
 # No Ingress resources remain - everything is exposed via Gateway API.
 ingressController:
   enabled: false

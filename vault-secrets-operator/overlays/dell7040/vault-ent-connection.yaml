@@ -1,0 +1,7 @@
+kind: VaultConnection
+metadata:
+  name: vault-ent-connection
+  namespace: vault-secrets-operator
+spec:
+  address: http://vault-ent-active.vault-ent.svc.cluster.local:8200
+  skipTLSVerify: false

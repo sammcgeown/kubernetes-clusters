@@ -4,7 +4,9 @@ crds:
 config:
   apiVersion: controller.config.cert-manager.io/v1alpha1
   kind: ControllerConfiguration
-  enableGatewayAPI: true
+  # enableGatewayAPI is deprecated since v1.21.
+  gatewayAPI:
+    enabled: true
 extraEnv:
   - name: GODEBUG
     value: "preferIPv4=1"

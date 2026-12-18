@@ -3,8 +3,17 @@ kind: Kustomization
 namespace: infrastructure
 helmCharts:
   - name: cert-manager
-    version: v1.21.4
+    version: v1.22.0
     releaseName: cert-manager
     repo: https://charts.jetstack.io
     valuesFile: values.yaml
     namespace: infrastructure
+# Never let Argo CD delete these CRDs (that would cascade-delete every
+# Certificate and Issuer), even if the Application is deleted.
+patches:
+  - target:
+      kind: CustomResourceDefinition
+    patch: |-
+      - op: add
+        path: /metadata/annotations/argocd.argoproj.io~1sync-options
+        value: Prune=false,Delete=false

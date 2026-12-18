@@ -3,7 +3,7 @@ kind: Kustomization
 namespace: argocd
 helmCharts:
   - name: argo-cd
-    version: 10.11.7
+    version: 10.20.12
     releaseName: argocd
     repo: https://argoproj.github.io/argo-helm
     valuesFile: values.yaml

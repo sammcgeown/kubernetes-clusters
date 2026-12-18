@@ -13,7 +13,7 @@ kubernetes-clusters/
 │       └── (coming soon)
 └── argocd/                      # ArgoCD installation config (Kustomize + Helm)
     ├── base/                    # Shared config applied to all clusters
-    │   ├── kustomization.yaml   # argo-cd Helm chart (v10.11.7)
+    │   ├── kustomization.yaml   # argo-cd Helm chart (v10.20.12)
     │   └── values.yaml          # Shared Helm values
     └── overlays/                # Cluster-specific config
         ├── dell7040/

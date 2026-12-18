@@ -3,6 +3,8 @@ kind: Kustomization
 helmCharts:
   - name: vault-secrets-operator
     version: 1.4.0
+    # Chart ships CRDs in crds/, which kustomize skips unless asked.
+    includeCRDs: true
     releaseName: vault-secrets-operator
     repo: https://helm.releases.hashicorp.com
     namespace: vault-secrets-operator
@@ -27,3 +29,12 @@ helmCharts:
                 role: auth-role-operator
                 serviceAccount: vault-secrets-operator-controller-manager
                 tokenAudiences: ["vault"]
+# Never let Argo CD delete these CRDs (that would cascade-delete every custom
+# resource), even if includeCRDs is removed or the Application is deleted.
+patches:
+  - target:
+      kind: CustomResourceDefinition
+    patch: |-
+      - op: add
+        path: /metadata/annotations/argocd.argoproj.io~1sync-options
+        value: Prune=false,Delete=false

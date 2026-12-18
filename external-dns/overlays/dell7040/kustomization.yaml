@@ -4,6 +4,8 @@ namespace: infrastructure
 helmCharts:
   - name: external-dns
     version: 1.20.0
+    # Chart ships CRDs in crds/, which kustomize skips unless asked.
+    includeCRDs: true
     releaseName: external-dns
     repo: https://kubernetes-sigs.github.io/external-dns
     valuesFile: values.yaml
@@ -11,3 +13,12 @@ helmCharts:
 resources:
   - vaultauth.yaml
   - external-dns-vaultstaticsecret.yaml
+# Never let Argo CD delete these CRDs (that would cascade-delete every custom
+# resource), even if includeCRDs is removed or the Application is deleted.
+patches:
+  - target:
+      kind: CustomResourceDefinition
+    patch: |-
+      - op: add
+        path: /metadata/annotations/argocd.argoproj.io~1sync-options
+        value: Prune=false,Delete=false

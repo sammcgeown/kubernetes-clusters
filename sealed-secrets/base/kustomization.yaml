@@ -4,7 +4,18 @@ namespace: infrastructure
 helmCharts:
   - name: sealed-secrets
     version: 2.18.5
+    # Chart ships CRDs in crds/, which kustomize skips unless asked.
+    includeCRDs: true
     releaseName: infrastructure-sealed-secrets-controller
     repo: https://bitnami.github.io/sealed-secrets
     valuesFile: values.yaml
     namespace: infrastructure
+# Never let Argo CD delete these CRDs (that would cascade-delete every custom
+# resource), even if includeCRDs is removed or the Application is deleted.
+patches:
+  - target:
+      kind: CustomResourceDefinition
+    patch: |-
+      - op: add
+        path: /metadata/annotations/argocd.argoproj.io~1sync-options
+        value: Prune=false,Delete=false

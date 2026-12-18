@@ -4,7 +4,18 @@ namespace: monitoring
 helmCharts:
   - name: kube-prometheus-stack
     version: 87.2.1
+    # Chart ships CRDs in crds/, which kustomize skips unless asked.
+    includeCRDs: true
     releaseName: monitoring
     repo: https://prometheus-community.github.io/helm-charts
     valuesFile: values.yaml
     namespace: monitoring
+# Never let Argo CD delete these CRDs (that would cascade-delete every custom
+# resource), even if includeCRDs is removed or the Application is deleted.
+patches:
+  - target:
+      kind: CustomResourceDefinition
+    patch: |-
+      - op: add
+        path: /metadata/annotations/argocd.argoproj.io~1sync-options
+        value: Prune=false,Delete=false

@@ -14,6 +14,6 @@ bgpControlPlane:
   enabled: true
 rollOutPods: true
 rollOutCiliumPods: true
+# No Ingress resources remain - everything is exposed via Gateway API.
 ingressController:
-  enabled: true
-  type: LoadBalancer
+  enabled: false

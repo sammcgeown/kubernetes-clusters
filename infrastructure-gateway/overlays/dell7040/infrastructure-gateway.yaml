@@ -38,6 +38,19 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - hostname: "argocd.lab.definit.co.uk"
+      name: argocd-https
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: argocd-server-tls
+            kind: Secret
+            group: ""
+      allowedRoutes:
+        namespaces:
+          from: All
     - hostname: "management.lab.definit.co.uk"
       name: lab-http
       port: 80

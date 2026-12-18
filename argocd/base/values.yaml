@@ -4,6 +4,9 @@ global:
 configs:
   params:
     kustomize.buildOptions: "--enable-helm"
+    # TLS terminates at the shared infrastructure-gateway (Cilium has no
+    # BackendTLSPolicy support), so argocd-server serves plain HTTP behind it.
+    server.insecure: true
   cm:
     dex.config: |
       connectors:
@@ -22,3 +25,19 @@ configs:
   rbac:
     policy.csv: |
       g, argocd-admins, role:admin
+
+# Exposed via the argocd-https listener on the shared infrastructure-gateway.
+# CLI access: argocd login argocd.lab.definit.co.uk --sso --grpc-web
+# (no GRPCRoute - an HTTPRoute and a GRPCRoute must not share a hostname on
+# the same listener).
+server:
+  httproute:
+    enabled: true
+    hostnames:
+      - argocd.lab.definit.co.uk
+    parentRefs:
+      - group: gateway.networking.k8s.io
+        kind: Gateway
+        name: infrastructure-gateway
+        namespace: infrastructure
+        sectionName: argocd-https

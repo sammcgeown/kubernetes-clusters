@@ -18,8 +18,7 @@ kubernetes-clusters/
     └── overlays/                # Cluster-specific config
         ├── dell7040/
         │   ├── kustomization.yaml
-        │   ├── argocd-ingress.yaml
-        │   └── argocd-server-tls.yaml
+        │   └── argocd-vault-secrets.yaml
         └── rpi4/
             └── kustomization.yaml
 ```
@@ -31,8 +30,9 @@ kubernetes-clusters/
 | Property | Value |
 |---|---|
 | ArgoCD URL | https://argocd.lab.definit.co.uk |
-| Ingress class | cilium (TLS passthrough) |
-| TLS | cert-manager, Let's Encrypt production |
+| Exposure | HTTPRoute on the shared `infrastructure-gateway` (`argocd-https` listener) |
+| TLS | Terminated at the gateway; cert-manager (gateway-shim), Let's Encrypt production |
+| CLI | `argocd login argocd.lab.definit.co.uk --sso --grpc-web` |
 
 ### rpi4
 
@@ -43,7 +43,7 @@ Configuration in progress.
 ArgoCD manages its own installation from this repository (the "App of Apps" pattern).
 
 - `argocd/base/` contains the Helm chart reference and shared values, including enabling Helm support in Kustomize (`--enable-helm`).
-- `argocd/overlays/<cluster>/` extends the base with cluster-specific resources: ingress hostname, TLS certificate.
+- `argocd/overlays/<cluster>/` extends the base with cluster-specific resources (e.g. Vault-synced secrets). The HTTPRoute is rendered by the chart (`server.httproute`); its TLS listener lives in `infrastructure-gateway/`.
 - `apps/<cluster>/argo-cd-app.yaml` is the ArgoCD `Application` manifest that points ArgoCD at its own overlay, completing the self-management loop.
 
 ## Bootstrap

@@ -58,11 +58,13 @@ server:
       cpu: 800m
   readinessProbe:
     enabled: true
-    path: /v1/sys/health?standbyok=true&sealedcode=204&uninitcode=204
+    # perfstandbyok: Enterprise followers run as performance standbys, which
+    # /sys/health reports as 473 unless this is set (OSS has no perf standbys).
+    path: /v1/sys/health?standbyok=true&perfstandbyok=true&sealedcode=204&uninitcode=204
   livenessProbe:
     enabled: true
     # haunhealthycode: don't kill standbys that temporarily can't reach the active node (default 474)
-    path: /v1/sys/health?standbyok=true&sealedcode=204&uninitcode=204&haunhealthycode=204
+    path: /v1/sys/health?standbyok=true&perfstandbyok=true&sealedcode=204&uninitcode=204&haunhealthycode=204
     initialDelaySeconds: 120
   ha:
     enabled: true

@@ -3,6 +3,9 @@ gatewayAPI:
   # Honour Service appProtocol (GEP-1911) so backends marked kubernetes.io/h2c
   # get HTTP/2 cleartext from Envoy - needed for Argo CD gRPC via the gateway.
   enableAppProtocol: true
+  # Advertise h2 via ALPN on gateway TLS listeners. grpc-go clients (argocd
+  # login) reject TLS connections that don't negotiate h2.
+  enableAlpn: true
 socketLB:
   enabled: true
 bpf:

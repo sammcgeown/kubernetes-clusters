@@ -8,7 +8,7 @@ shape. It exists for Enterprise-only features: namespaces, and the
 | Property | Value |
 | --- | --- |
 | Namespace | `vault-ent` |
-| Helm release | `vault-ent` (chart `vault` 0.34.0) |
+| Helm release | `vault-ent` (chart `vault` 0.35.0) |
 | Image | `hashicorp/vault-enterprise:2.2.2-ent` |
 | URL | https://vault-ent.lab.definit.co.uk |
 | Replicas | 3, Raft, `setNodeId: true` |
